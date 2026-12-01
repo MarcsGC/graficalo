@@ -939,4 +939,6 @@ I18N.ca = {
 "El objetivo ya no encoge el gráfico: si está lejos de tus datos, se indica con una flecha en el borde. Y verás cuánto tiempo te falta para llegar.": "L’objectiu ja no encongeix el gràfic: si és lluny de les teves dades, s’indica amb una fletxa a la vora. I veuràs quant temps et falta per arribar-hi.",
 "Estadísticas anónimas de uso para saber qué mejorar. Nunca se envían tus datos y se pueden apagar en Ajustes.": "Estadístiques anònimes d’ús per saber què millorar. Mai s’envien les teves dades i es poden desactivar a Configuració.",
 "Con un objetivo lejano, el gráfico ya no se encoge: la tendencia se prolonga solo un poco y el objetivo se marca con una flecha en el borde.": "Amb un objectiu llunyà, el gràfic ja no s’encongeix: la tendència es perllonga només una mica i l’objectiu es marca amb una fletxa a la vora.",
+"Secciones": "Seccions",
+"Los gráficos y estadísticas siguen siempre el orden de las fechas, aunque escribas filas desordenadas o sin fecha. En el registro mensual, la tabla ya muestra meses. Mejoras de contraste y accesibilidad.": "Els gràfics i les estadístiques segueixen sempre l’ordre de les dates, encara que escriguis files desordenades o sense data. Al registre mensual, la taula ja mostra mesos. Millores de contrast i accessibilitat.",
 };

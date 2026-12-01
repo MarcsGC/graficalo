@@ -304,11 +304,11 @@ function buildConfig0(ch, mode = "main") {
     base.plugins.annot = { on: !!((ch.lines || []).length || ch.markMax || ch.markMin || notes.length), lines: ch.lines || [], markMax: ch.markMax, markMin: ch.markMin, notes, horizontal, fs: Math.max(9, fs - 1), font: css("--body"), ink, sheet: css("--sheet"), danger: css("--amber") };
   };
   const labels = d.labels, sel = ch.series.map(colById).filter(c => c && isNum(c));
-  const useTime = ["line", "area", "bar"].includes(ch.type) && d.ts && d.ts.length > 1 && d.ts.every(Number.isFinite);
+  const useTime = ["line", "area", "bar"].includes(ch.type) && d.ts && d.ts.filter(Number.isFinite).length > 1; // las filas sin fecha se saltan
   let xMaxExtra = -Infinity;
   const gaps = useTime ? findGaps(d.ts, isMonthly(cur())) : { thr: Infinity, ranges: [] };
   const timeAxis = () => {
-    const xs = d.ts, mn0 = Math.min(...xs), mx0 = Math.max(Math.max(...xs), xMaxExtra), pad = Math.max(DAY / 2, (mx0 - mn0) * 0.025);
+    const xs = d.ts.filter(Number.isFinite), mn0 = Math.min(...xs), mx0 = Math.max(Math.max(...xs), xMaxExtra), pad = Math.max(DAY / 2, (mx0 - mn0) * 0.025);
     const mn = mn0 - pad, mx = mx0 + pad; let unit = "d";
     Object.assign(base.scales.x, {
       type: "linear", min: mn, max: mx,
@@ -328,10 +328,10 @@ function buildConfig0(ch, mode = "main") {
     const A = c.chart.chartArea; if (!A) return alpha(col, 0.08);
     const g = c.chart.ctx.createLinearGradient(0, A.top, 0, A.bottom); g.addColorStop(0, alpha(col, 0.2)); g.addColorStop(1, alpha(col, 0)); return g;
   };
-  const pt = (vals) => (useTime ? vals.map((v, k) => ({ x: d.ts[k], y: v })) : vals);
+  const pt = (vals) => (useTime ? vals.map((v, k) => (Number.isFinite(d.ts[k]) ? { x: d.ts[k], y: v } : { x: null, y: null })) : vals);
   const meanDs = (c, color, yAxisID) => {
     const m = S.mean(d.vals(c.id)); if (!Number.isFinite(m)) return null;
-    return { type: "line", _u: unitOf(c), label: t("Media {s}", { s: colName(c) }), data: useTime ? [{ x: Math.min(...d.ts), y: m }, { x: Math.max(...d.ts), y: m }] : labels.map(() => m), borderColor: color, borderDash: [6, 5], borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 0, fill: false, _noLabels: true, yAxisID };
+    return { type: "line", _u: unitOf(c), label: t("Media {s}", { s: colName(c) }), data: useTime ? [{ x: Math.min(...d.ts.filter(Number.isFinite)), y: m }, { x: Math.max(...d.ts.filter(Number.isFinite)), y: m }] : labels.map(() => m), borderColor: color, borderDash: [6, 5], borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 0, fill: false, _noLabels: true, yAxisID };
   };
 
   if (["bar", "barh", "stacked", "line", "area"].includes(ch.type)) {
@@ -356,7 +356,7 @@ function buildConfig0(ch, mode = "main") {
     if (useTime && kind === "line" && (ch.ma7 || ch.trend)) {
       const firstNum = numCols()[0];
       sel.forEach(c => {
-        const sr = d.series(c.id), pts = d.ts.map((x, k) => [x, sr[k]]).filter(q => q[1] != null).sort((a, b) => a[0] - b[0]);
+        const sr = d.series(c.id), pts = d.ts.map((x, k) => [x, sr[k]]).filter(q => q[1] != null && Number.isFinite(q[0])).sort((a, b) => a[0] - b[0]);
         const tag = sel.length > 1 ? " · " + colName(c) : "";
         if (ch.ma7 && pts.length > 2) ds.push({ type: "line", _u: unitOf(c), label: t("Media 7 días") + tag, data: pts.map(([x]) => ({ x, y: S.mean(pts.filter(q => q[0] > x - 7 * 864e5 && q[0] <= x).map(q => q[1])) })), borderColor: alpha(colColor(c), 0.5), borderWidth: 4, pointRadius: 0, pointHoverRadius: 0, fill: false, cubicInterpolationMode: "monotone", borderCapStyle: "round", _noLabels: true });
         const tr = ch.trend ? trendInfo(c.id) : null;
@@ -501,7 +501,7 @@ function renderChartTitle() { $("#chartTitle").textContent = cur().name; $("#pan
 function renderChartUI() { renderChartTitle(); renderChartTabs(); renderChartControls(); renderChart(); }
 function renderChartTabs() {
   const p = cur(), a = activeChart();
-  $("#chartTabs").innerHTML = p.charts.map(c => `<button role="tab" data-ch="${c.id}" aria-selected="${c.id === a.id}">${esc(c.name)}</button>`).join("") + `<button class="add" data-ch="__new" title="${t("Nuevo gráfico")}">＋ ${t("Gráfico")}</button>`;
+  $("#chartTabs").innerHTML = `<span role="tablist" style="display:contents">${p.charts.map(c => `<button role="tab" data-ch="${c.id}" aria-selected="${c.id === a.id}">${esc(c.name)}</button>`).join("")}</span>` + `<button class="add" data-ch="__new" title="${t("Nuevo gráfico")}">＋ ${t("Gráfico")}</button>`;
 }
 $("#chartTabs").addEventListener("click", e => {
   const b = e.target.closest("[data-ch]"); if (!b) return;

@@ -939,4 +939,6 @@ I18N.pt = {
 "El objetivo ya no encoge el gráfico: si está lejos de tus datos, se indica con una flecha en el borde. Y verás cuánto tiempo te falta para llegar.": "O objetivo não encolhe mais o gráfico: se estiver longe dos seus dados, uma seta na borda indica. E você verá quanto tempo falta para chegar.",
 "Estadísticas anónimas de uso para saber qué mejorar. Nunca se envían tus datos y se pueden apagar en Ajustes.": "Estatísticas anônimas de uso para saber o que melhorar. Seus dados nunca são enviados e você pode desativá-las nos Ajustes.",
 "Con un objetivo lejano, el gráfico ya no se encoge: la tendencia se prolonga solo un poco y el objetivo se marca con una flecha en el borde.": "Com um objetivo distante, o gráfico não encolhe mais: a tendência se estende só um pouco e o objetivo é marcado com uma seta na borda.",
+"Secciones": "Seções",
+"Los gráficos y estadísticas siguen siempre el orden de las fechas, aunque escribas filas desordenadas o sin fecha. En el registro mensual, la tabla ya muestra meses. Mejoras de contraste y accesibilidad.": "Gráficos e estatísticas seguem sempre a ordem das datas, mesmo que você digite linhas fora de ordem ou sem data. No registro mensal, a tabela agora mostra meses. Melhorias de contraste e acessibilidade.",
 };

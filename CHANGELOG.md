@@ -1,5 +1,21 @@
 # Registro de cambios de Gráficalo
 
+## 0.9.2 · 1 de diciembre de 2026
+
+### Arreglado
+- En proyectos con fechas, si las filas de la tabla estaban desordenadas (por ejemplo, un día olvidado añadido al final a mano), la línea del gráfico iba y volvía en zigzag y la media de 7 días salía mal. Ahora `data()` ordena siempre por fecha para gráficos y estadísticas (las filas sin fecha van al final); la tabla conserva el orden que escribiste.
+- Una sola fila sin fecha hacía que el gráfico perdiera el eje de fechas real. Ahora esa fila se salta.
+- En el registro rápido, las fechas de otros años salen con el año («desde el 15 ene 24»).
+- Registro mensual: la columna de fecha de la tabla usa selector de mes y muestra «octubre de 2026» en lugar de «01/10/2026».
+
+### Accesibilidad (revisión con axe y Lighthouse)
+- Contraste suficiente en los textos ámbar pequeños del tema claro (nuevo color `--amber-ink`): «Registro rápido» en las plantillas, «Falta…» en las tarjetas y «Te has pasado…».
+- La barra inferior vuelve a ser una zona de navegación con nombre («Secciones») y la pantalla de inicio una región con nombre.
+- El botón del proyecto anuncia su nombre visible («Peso corporal · Tus proyectos»).
+- Las pestañas de gráficos ya no incluyen el botón «＋ Gráfico» dentro de la lista de pestañas.
+- Las hojas (menús y diálogos) toman su nombre del título.
+- Títulos de los grupos de plantillas como h2.
+
 ## 0.9.1 · 18 de noviembre de 2026
 
 ### Arreglado

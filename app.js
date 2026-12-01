@@ -234,7 +234,7 @@ const TPL_IC = {
 };
 const QUICK_TPL = new Set(["peso", "tension", "glucosa", "habitos", "ahorro", "horas", "mensual"]);
 function tplGrid() {
-  return TPL_GROUPS.map(([title, keys]) => `<section class="tplgroup"><h4>${esc(title())}</h4><div class="tpls">${keys.map(k => {
+  return TPL_GROUPS.map(([title, keys]) => `<section class="tplgroup"><h2>${esc(title())}</h2><div class="tpls">${keys.map(k => {
     const x = TEMPLATES.find(y => y.key === k);
     return `<button data-act="tpl:${k}"><span class="tplic">${ICON(TPL_IC[k] || TPL_IC.blank)}</span><span class="tpltx"><b>${esc(x.name())}</b><small>${esc(x.desc())}</small>${QUICK_TPL.has(k) ? `<em>${t("Registro rápido")}</em>` : ""}</span></button>`;
   }).join("")}</div></section>`).join("");
@@ -496,7 +496,13 @@ function data() {
   const has = i => base.some(c => (c.kind === "text" ? txt[c.id][i] !== "" : Number.isFinite(byId[c.id][i])));
   const allIdx = p.rows.map((_, i) => i).filter(has);
   const pass = i => (p.filters || []).every(f => passFilter(p, i, f, byId, txt));
-  const rowIdx = allIdx.filter(pass);
+  let rowIdx = allIdx.filter(pass);
+  // en proyectos con fechas, los gráficos y estadísticas van siempre en orden de fecha (las filas sin fecha al final),
+  // aunque en la tabla se hayan escrito desordenadas
+  if (p.labelType === "date") {
+    const key = i => { const v = p.rows[i].l ? tsOf(p.rows[i].l) : NaN; return Number.isFinite(v) ? v : Infinity; };
+    rowIdx = rowIdx.map((i, o) => [i, o, key(i)]).sort((a, b) => (a[2] === b[2] ? a[1] - b[1] : a[2] < b[2] ? -1 : 1)).map(x => x[0]);
+  }
   if (p.labelType === "date") { const ys = new Set(rowIdx.map(i => String(p.rows[i].l).slice(0, 4)).filter(Boolean)); data.multiYear = ys.size > 1; }
   const labels = rowIdx.map(i => labelText(p, i));
   const catOf = (id, i) => {
@@ -539,7 +545,7 @@ function passFilter(p, i, f, byId, txt) {
 /* =========================================================
    Cabecera: proyectos
    ========================================================= */
-function renderProjects() { $("#projName").textContent = cur() ? cur().name : ""; }
+function renderProjects() { const n = cur() ? cur().name : ""; $("#projName").textContent = n; const b = $("#homeBtn"); b.title = t("Tus proyectos"); b.setAttribute("aria-label", n ? `${n} · ${t("Tus proyectos")}` : t("Tus proyectos")); }
 $("#homeBtn").addEventListener("click", () => { track(); showHome(); });
 function openProject(id) {
   track(); state.current = id; hist(); dirty(); saveNow(); hideHome(); renderAll();
@@ -685,6 +691,7 @@ async function setLang(v) {
 function translateStatic() {
   $$("[data-t]").forEach(el => (el.textContent = t(el.dataset.t)));
   $$("[data-t-title]").forEach(el => { el.title = t(el.dataset.tTitle); el.setAttribute("aria-label", t(el.dataset.tTitle)); });
+  $$("[data-t-label]").forEach(el => el.setAttribute("aria-label", t(el.dataset.tLabel)));
   $$("[data-t-aria]").forEach(el => el.setAttribute("aria-label", t(el.dataset.tAria)));
   $("#addRow").innerHTML = ICON(IC.plus) + t("Fila");
   $("#addToday").innerHTML = ICON(IC.cal) + t("Hoy");
@@ -702,7 +709,7 @@ function aboutSheet() {
     <p class="hint"><a href="privacidad.html" target="_blank" rel="noopener" style="color:var(--accent)">${t("Política de privacidad")}</a></p>
     <div class="actions"><button class="btn primary" data-act="close">${t("Cerrar")}</button></div>`, () => {});
 }
-const APP_VERSION = "0.9.1";
+const APP_VERSION = "0.9.2";
 
 /* =========================================================
    Tabla de datos
@@ -716,7 +723,7 @@ function renderTable() {
     ${p.cols.map((c, j) => `<th><button class="colhead" data-col="${c.id}" title="${t("Editar columna")}"><span class="l"><i style="background:${c.kind === "text" ? "transparent;border:1px solid var(--muted)" : colColor(c)}"></i>${L(j)}${c.kind === "formula" ? " · ƒ" : c.kind === "text" ? " · Aa" : ""}${d.errById[c.id] && c.kind === "formula" ? ' <b class="warn">!</b>' : ""}</span><span class="n">${esc(colName(c))}</span></button></th>`).join("")}
     <th><button class="addcol" id="addColHead" title="${t("Añadir columna")}" aria-label="${t("Añadir columna")}">＋</button></th></tr>`;
   $("#tbody").innerHTML = p.rows.map((r, i) => `<tr data-i="${i}" class="${filtered() && d.allIdx.includes(i) && !inSet.has(i) ? "out" : ""}"><td class="num-col">${i + 1}</td>
-    <td>${lt ? `<input type="date" id="c${i}_l" data-k="l" value="${esc(r.l)}" aria-label="${t("Fecha")} ${i + 1}">` : `<input type="text" id="c${i}_l" data-k="l" value="${esc(r.l)}" aria-label="${t("Etiqueta")} ${i + 1}">`}</td>
+    <td>${lt ? (isMonthly(p) ? `<input type="month" id="c${i}_l" data-k="l" value="${esc(ymOf(r.l))}" aria-label="${t("Mes")} ${i + 1}">` : `<input type="date" id="c${i}_l" data-k="l" value="${esc(r.l)}" aria-label="${t("Fecha")} ${i + 1}">`) : `<input type="text" id="c${i}_l" data-k="l" value="${esc(r.l)}" aria-label="${t("Etiqueta")} ${i + 1}">`}</td>
     ${p.cols.map(c => c.kind === "formula"
       ? `<td class="calc${d.errById[c.id] ? " err" : ""}" data-fc="${c.id}" data-r="${i}">${d.errById[c.id] ? "!" : fmtSig(d.byId[c.id][i])}</td>`
       : c.kind === "text"
@@ -764,7 +771,7 @@ const refreshSoon = debounce(() => refresh(), 220);
 $("#tbody").addEventListener("input", e => {
   const tr = e.target.closest("tr"); if (!tr) return;
   const r = cur().rows[+tr.dataset.i], k = e.target.dataset.k;
-  if (k === "l") r.l = e.target.value; else if (e.target.value === "") delete r.c[k]; else r.c[k] = e.target.value;
+  if (k === "l") r.l = e.target.type === "month" && e.target.value ? e.target.value + "-01" : e.target.value; else if (e.target.value === "") delete r.c[k]; else r.c[k] = e.target.value;
   dirty(); persist(); updateCalcCells(); updateCount(); refreshSoon();
 });
 $("#tbody").addEventListener("change", e => { if (e.target.list) renderDatalists(); });
@@ -1140,6 +1147,7 @@ function openSheet(html, handler) {
   if ($("#sheet").hidden) { lastFocus = document.activeElement; navPush("sheet"); }
   const old = $("#sheetCard"), fresh = old.cloneNode(false); old.replaceWith(fresh); // quita los oyentes de la hoja anterior
   $("#sheetCard").innerHTML = html; sheetHandler = handler; $("#sheet").hidden = false; $("#sheetCard").scrollTop = 0;
+  const h = $("#sheetCard").querySelector("h2,h3,h4"); if (h) { h.id ||= "sheetTitle"; $("#sheetCard").setAttribute("aria-labelledby", h.id); } else $("#sheetCard").setAttribute("aria-label", t("Menú"));
   setTimeout(() => { if (!document.activeElement?.closest("#sheetCard")) $("#sheetCard").focus({ preventScroll: true }); }, 30);
 }
 function closeSheet(fromBack) { if ($("#sheet").hidden) return; if (!fromBack) navPop("sheet"); $("#sheet").hidden = true; sheetHandler = null; lastFocus?.focus?.({ preventScroll: true }); }
@@ -1258,7 +1266,7 @@ function quickStats(c) {
   pts.sort((a, b) => a[0] - b[0]);
   const last = pts[pts.length - 1], prev = pts[pts.length - 2], firstP = pts[0];
   const arrow = x => (x ? `<span class="${trendClass(x, last[1], c)}">${x > 0 ? "▲" : "▼"} ${fmtU(Math.abs(x), c)}</span>` : "=");
-  const mon = isMonthly(p), lbl = ts => (mon ? fmtMonth(isoOf(new Date(ts))) : fmtDate(isoOf(new Date(ts))));
+  const mon = isMonthly(p), lbl = ts => (mon ? fmtMonth(isoOf(new Date(ts))) : fmtDate(isoOf(new Date(ts)), new Date(ts).getFullYear() !== new Date().getFullYear()));
   const out = [`<span>${t("Último")}: <b>${fmtU(last[1], c)}</b> (${lbl(last[0])})</span>`];
   if (prev) out.push(`<span>${arrow(last[1] - prev[1])} ${t("desde el anterior")}</span>`);
   if (pts.length > 2) out.push(`<span>${arrow(last[1] - firstP[1])} ${mon ? t("desde {d}", { d: lbl(firstP[0]) }) : t("desde el {d}", { d: lbl(firstP[0]) })}</span>`);

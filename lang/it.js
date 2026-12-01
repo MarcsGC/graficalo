@@ -939,4 +939,6 @@ I18N.it = {
 "El objetivo ya no encoge el gráfico: si está lejos de tus datos, se indica con una flecha en el borde. Y verás cuánto tiempo te falta para llegar.": "L’obiettivo non rimpicciolisce più il grafico: se è lontano dai dati, lo indica una freccia sul bordo. E vedrai quanto tempo manca per arrivarci.",
 "Estadísticas anónimas de uso para saber qué mejorar. Nunca se envían tus datos y se pueden apagar en Ajustes.": "Statistiche d’uso anonime per sapere cosa migliorare. I tuoi dati non vengono mai inviati e puoi disattivarle nelle Impostazioni.",
 "Con un objetivo lejano, el gráfico ya no se encoge: la tendencia se prolonga solo un poco y el objetivo se marca con una flecha en el borde.": "Con un obiettivo lontano il grafico non si rimpicciolisce più: la tendenza si prolunga solo un po’ e l’obiettivo è indicato da una freccia sul bordo.",
+"Secciones": "Sezioni",
+"Los gráficos y estadísticas siguen siempre el orden de las fechas, aunque escribas filas desordenadas o sin fecha. En el registro mensual, la tabla ya muestra meses. Mejoras de contraste y accesibilidad.": "Grafici e statistiche seguono sempre l’ordine delle date, anche se inserisci righe in disordine o senza data. Nel registro mensile la tabella ora mostra i mesi. Miglioramenti di contrasto e accessibilità.",
 };

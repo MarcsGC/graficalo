@@ -939,4 +939,6 @@ I18N.de = {
 "El objetivo ya no encoge el gráfico: si está lejos de tus datos, se indica con una flecha en el borde. Y verás cuánto tiempo te falta para llegar.": "Das Ziel staucht das Diagramm nicht mehr: Liegt es weit von deinen Daten entfernt, zeigt ein Pfeil am Rand es an. Außerdem siehst du, wie lange es noch dauert.",
 "Estadísticas anónimas de uso para saber qué mejorar. Nunca se envían tus datos y se pueden apagar en Ajustes.": "Anonyme Nutzungsstatistiken, um zu wissen, was verbessert werden soll. Deine Daten werden nie gesendet, und du kannst sie in den Einstellungen ausschalten.",
 "Con un objetivo lejano, el gráfico ya no se encoge: la tendencia se prolonga solo un poco y el objetivo se marca con una flecha en el borde.": "Bei einem weit entfernten Ziel schrumpft das Diagramm nicht mehr: Der Trend wird nur ein Stück verlängert und das Ziel mit einem Pfeil am Rand angezeigt.",
+"Secciones": "Bereiche",
+"Los gráficos y estadísticas siguen siempre el orden de las fechas, aunque escribas filas desordenadas o sin fecha. En el registro mensual, la tabla ya muestra meses. Mejoras de contraste y accesibilidad.": "Diagramme und Statistiken folgen immer der Datumsreihenfolge, auch wenn Zeilen ungeordnet oder ohne Datum eingetragen sind. Im monatlichen Protokoll zeigt die Tabelle jetzt Monate. Verbesserungen bei Kontrast und Barrierefreiheit.",
 };
